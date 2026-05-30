@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  FitSafe AI - Evaluación de Riesgo Musculoesquelético
+  Proyecto académico para Transformación Digital y Ciudadana
+  ============================================================
+  ESTRUCTURA DEL DOCUMENTO:
+  1. <head>   → Meta, fuentes externas (Google Fonts, Font Awesome, Chart.js)
+  2. <style>  → Variables CSS, estilos globales y por pantalla
+  3. <body>   → Pantallas HTML (Inicio, Evaluación, Resultados, Dashboard)
+  4. <script> → Lógica JS: variables, funciones, eventos, algoritmos, historial
+  ============================================================
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitSafe AI – Evaluación de Riesgo de Lesión</title>
+
+  <!-- ── FUENTES ── -->
+  <!-- Google Fonts: Poppins (títulos/labels) + Inter (cuerpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome – iconografía -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+
+  <!-- Chart.js – gráficas del dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ══════════════════════════════════════════════════
+       VARIABLES CSS – PALETA OFICIAL + TIPOGRAFÍA
+       Las variables CSS permiten mantener coherencia
+       visual cambiando un solo valor en todo el archivo.
+    ══════════════════════════════════════════════════ */
+    :root {
+      --azul:       #2A3056;   /* Color principal / botones / nav */
+      --azul-light: #3D4580;   /* Variante más clara del azul */
+      --verde:      #81EC86;   /* Éxito / Riesgo bajo */
+      --amarillo:   #EAB308;   /* Advertencia / Riesgo moderado */
+      --rojo:       #EF4444;   /* Peligro / Riesgo alto */
+      --fondo:      #F8FAFC;   /* Fondo general */
+      --texto:      #1E293B;   /* Texto principal */
+      --texto-2:    #64748B;   /* Texto secundario */
+      --borde:      #E2E8F0;   /* Bordes suaves */
+      --blanco:     #FFFFFF;
+      --card-bg:    rgba(255,255,255,0.75); /* Glassmorphism */
+      --sombra:     0 4px 24px rgba(42,48,86,0.10);
+      --sombra-md:  0 8px 40px rgba(42,48,86,0.15);
+      --radio:      16px;
+      --radio-sm:   10px;
+      --radio-lg:   24px;
+      --font-head:  'Poppins', sans-serif;
+      --font-body:  'Inter', sans-serif;
+    }
+
+    /* ── RESET Y BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── PANTALLAS ── */
+    /* Cada pantalla es un <section> con clase .screen.
+       JavaScript muestra u oculta cada pantalla
+       modificando display:none / display:block      */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* ════════════════════════════════════════════
+       NAVBAR SUPERIOR
+    ════════════════════════════════════════════ */
+    .navbar {
+      background: var(--azul);
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(42,48,86,0.3);
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-head);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--blanco);
+      text-decoration: none;
+    }
+    .navbar-brand .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--verde), #4ade80);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      color: var(--azul);
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex; gap: 8px; list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-links a.active-nav {
+      background: rgba(255,255,255,0.12);
+      color: var(--blanco);
+    }
+
+    /* ════════════════════════════════════════════
+       PANTALLA 1 – INICIO / HERO
+    ════════════════════════════════════════════ */
+    .hero {
+      background: linear-gradient(135deg, var(--azul) 0%, #1a1f3e 50%, #0f1224 100%);
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Círculos decorativos animados de fondo */
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(129,236,134,0.08) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      animation: pulse-slow 8s ease-in-out infinite;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(61,69,128,0.4) 0%, transparent 70%);
+      bottom: -80px; left: -80px;
+      animation: pulse-slow 10s ease-in-out infinite reverse;
+    }
+    @keyframes pulse-slow {
+      0%,100% { transform: scale(1); opacity: 0.5; }
+      50%      { transform: scale(1.15); opacity: 1; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(129,236,134,0.15);
+      border: 1px solid rgba(129,236,134,0.35);
+      color: var(--verde);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      position: relative; z-index: 1;
+    }
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      color: var(--blanco);
+      line-height: 1.15;
+      max-width: 780px;
+      margin-bottom: 20px;
+      position: relative; z-index: 1;
+    }
+    .hero h1 span { color: var(--verde); }
+    .hero p {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.65);
+      max-width: 560px;
+      margin-bottom: 40px;
+      position: relative; z-index: 1;
+    }
+    /* Ilustración SVG / visual hero */
+    .hero-visual {
+      position: relative; z-index: 1;
+      width: 220px; height: 220px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 40px;
+      backdrop-filter: blur(12px);
+    }
+    .hero-visual i { font-size: 5rem; color: var(--verde); }
+
+    /* ── BOTÓN PRINCIPAL ── */
+    .btn-primary {
+      font-family: var(--font-head);
+      background: linear-gradient(135deg, var(--verde), #4ade80);
+      color: var(--azul);
+      border: none;
+      padding: 16px 40px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 8px 28px rgba(129,236,134,0.4);
+      display: inline-flex; align-items: center; gap: 10px;
+      position: relative; z-index: 1;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(129,236,134,0.5);
+    }
+    .btn-primary:active { transform: translateY(-1px); }
+
+    .btn-secondary {
+      font-family: var(--font-head);
+      background: transparent;
+      color: var(--azul);
+      border: 2px solid var(--azul);
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary:hover {
+      background: var(--azul);
+      color: var(--blanco);
+    }
+
+    /* ── TARJETAS DE BENEFICIOS ── */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 960px;
+      margin: 60px auto 0;
+      padding: 0 24px;
+    }
+    .benefit-card {
+      /* Glassmorphism: fondo semitransparente con desenfoque */
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: var(--radio-lg);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--sombra);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .benefit-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--sombra-md);
+    }
+    .benefit-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 16px;
+    }
+    .benefit-card h3 {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--texto);
+      margin-bottom: 8px;
+    }
+    .benefit-card p {
+      font-size: 0.85rem;
+      color: var(--texto-2);
+      line-height: 1.5;
+    }
+
+    /* ════════════════════════════════════════════
+       PANTALLA 2 – FORMULARIO DE EVALUACIÓN
+    ════════════════════════════════════════════ */
+    .eval-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    .eval-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .eval-header h2 {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--azul);
+      margin-bottom: 8px;
+    }
+    .eval-header p { color: var(--texto-2); }
+
+    /* Indicador de progreso del formulario */
+    .progress-bar-wrapper {
+      background: var(--borde);
+      border-radius: 99px;
+      height: 6px;
+      margin-bottom: 40px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--verde), #4ade80);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* ── SECCIÓN DEL FORMULARIO ── */
+    .form-section {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--sombra);
+    }
+    .form-section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--fondo);
+    }
+    .form-section-title i {
+      width: 36px; height: 36px;
+      background: rgba(42,48,86,0.08);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--texto);
+      letter-spacing: 0.02em;
+    }
+    /* Inputs y selects */
+    .form-group input,
+    .form-group select {
+      padding: 11px 14px;
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: var(--font-body);
+      color: var(--texto);
+      background: var(--fondo);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px rgba(42,48,86,0.1);
+    }
+    /* Inputs inválidos */
+    .form-group input.invalid,
+    .form-group select.invalid {
+      border-color: var(--rojo);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.12);
+    }
+    .error-msg {
+      font-size: 0.75rem;
+      color: var(--rojo);
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── SLIDERS ── */
+    /* Los sliders permiten seleccionar valores de 1 a 10 de forma intuitiva */
+    .slider-group { grid-column: 1 / -1; }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .slider-value-badge {
+      background: var(--azul);
+      color: var(--blanco);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 99px;
+      min-width: 36px;
+      text-align: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--borde);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--azul);
+      box-shadow: 0 2px 8px rgba(42,48,86,0.3);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+    /* ── CHECKBOXES VISUALES (zona de dolor / grupo muscular) ── */
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .checkbox-chip {
+      /* Chips seleccionables con apariencia de etiqueta */
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1.5px solid var(--borde);
+      border-radius: 99px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--texto-2);
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .checkbox-chip input { display: none; } /* Ocultamos el input nativo */
+    .checkbox-chip:hover {
+      border-color: var(--azul);
+      color: var(--azul);
+      background: rgba(42,48,86,0.04);
+    }
+    /* Estado activo del chip: fondo azul + texto blanco */
+    .checkbox-chip.selected {
+      background: var(--azul);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+
+    /* ── RADIO BUTTONS PERSONALIZADOS ── */
+    .radio-group { display: flex; gap: 12px; flex-wrap: wrap; }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .radio-option input { accent-color: var(--azul); }
+    .radio-option:has(input:checked) {
+      border-color: var(--azul);
+      background: rgba(42,48,86,0.06);
+      color: var(--azul);
+    }
+
+    /* ── CAMPOS CONDICIONALES (lesiones previas) ── */
+    /* Por defecto ocultos, JavaScript los revela */
+    #lesion-detalles {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(239,68,68,0.04);
+      border: 1px dashed rgba(239,68,68,0.3);
+      border-radius: 12px;
+    }
+    #lesion-detalles.visible { display: block; }
+
+    /* ── BOTÓN ANALIZAR ── */
+    .btn-analizar {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--azul), var(--azul-light));
+      color: var(--blanco);
+      border: none;
+      border-radius: 14px;
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 8px 24px rgba(42,48,86,0.35);
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-top: 8px;
+    }
+    .btn-analizar:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(42,48,86,0.45);
+    }
+
+    /* ════════════════════════════════════════════
+       PANTALLA 3 – RESULTADOS
+    ════════════════════════════════════════════ */
+    .results-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    .results-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .results-header h2 {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--azul);
+    }
+
+    /* ── TARJETA PRINCIPAL DE RIESGO ── */
+    .risk-card {
+      border-radius: var(--radio-lg);
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 28px;
+      border: 2px solid transparent;
+      box-shadow: var(--sombra-md);
+      position: relative;
+      overflow: hidden;
+    }
+    /* Burbujas decorativas en la tarjeta de riesgo */
+    .risk-card::before {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      top: -80px; right: -60px;
+    }
+    .risk-card.bajo    { background: linear-gradient(135deg,#d1fae5,#a7f3d0); border-color: var(--verde); }
+    .risk-card.moderado { background: linear-gradient(135deg,#fef9c3,#fde68a); border-color: var(--amarillo); }
+    .risk-card.alto    { background: linear-gradient(135deg,#fee2e2,#fecaca); border-color: var(--rojo); }
+
+    .risk-score {
+      font-family: var(--font-head);
+      font-size: 5rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .risk-score.bajo    { color: #059669; }
+    .risk-score.moderado { color: #92400e; }
+    .risk-score.alto    { color: #b91c1c; }
+
+    .risk-label {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .risk-label.bajo    { color: #065f46; }
+    .risk-label.moderado { color: #78350f; }
+    .risk-label.alto    { color: #7f1d1d; }
+
+    .risk-description { font-size: 0.95rem; color: var(--texto-2); max-width: 520px; margin: 0 auto; }
+
+    /* ── FACTORES IDENTIFICADOS ── */
+    .factors-list {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio-lg);
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--sombra);
+    }
+    .factors-list h3 {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 16px;
+    }
+    .factor-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--fondo);
+      font-size: 0.9rem;
+    }
+    .factor-item:last-child { border-bottom: none; }
+    .factor-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* ── RECOMENDACIONES ── */
+    .recommendations-section {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio-lg);
+      padding: 32px;
+      box-shadow: var(--sombra);
+      margin-bottom: 28px;
+    }
+    .recommendations-section h3 {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    /* Tarjeta de ejercicio */
+    .exercise-card {
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .exercise-card:hover {
+      border-color: var(--azul);
+      box-shadow: 0 4px 16px rgba(42,48,86,0.1);
+    }
+    .exercise-card h4 {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .exercise-card p { font-size: 0.85rem; color: var(--texto-2); margin-bottom: 6px; }
+    .exercise-card p strong { color: var(--texto); }
+    .exercise-tag {
+      display: inline-block;
+      background: rgba(42,48,86,0.07);
+      color: var(--azul);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin: 4px 4px 0 0;
+    }
+
+    /* ── ALERTA DE RIESGO ALTO ── */
+    .alert-alto {
+      background: linear-gradient(135deg,#fef2f2,#fee2e2);
+      border: 2px solid var(--rojo);
+      border-radius: var(--radio-lg);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .alert-alto h3 {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #7f1d1d;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .recovery-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0;
+      font-size: 0.9rem;
+      color: #7f1d1d;
+    }
+
+    /* ── MENSAJE SEGURIDAD ── */
+    .safety-msg {
+      background: rgba(42,48,86,0.06);
+      border-left: 4px solid var(--azul);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      font-size: 0.88rem;
+      color: var(--azul);
+      font-style: italic;
+      margin: 20px 0;
+    }
+
+    /* ════════════════════════════════════════════
+       PANTALLA 4 – DASHBOARD
+    ════════════════════════════════════════════ */
+    .dashboard-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .dashboard-header h2 {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--azul);
+    }
+
+    /* ── KPI CARDS ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+    .kpi-card {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio-lg);
+      padding: 24px;
+      box-shadow: var(--sombra);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-4px); }
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 0 0 0 80px;
+      opacity: 0.08;
+    }
+    .kpi-card.azul::after  { background: var(--azul); }
+    .kpi-card.verde::after { background: var(--verde); }
+    .kpi-card.amarillo::after { background: var(--amarillo); }
+    .kpi-card.rojo::after  { background: var(--rojo); }
+
+    .kpi-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+    }
+    .kpi-value {
+      font-family: var(--font-head);
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--texto-2); font-weight: 500; }
+
+    /* ── CHARTS ── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+    .chart-card {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio-lg);
+      padding: 28px;
+      box-shadow: var(--sombra);
+    }
+    .chart-card h3 {
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--azul);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 20px;
+    }
+    .chart-canvas-wrapper { position: relative; height: 220px; }
+
+    /* ── HISTORIAL ── */
+    .historial-card {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio-lg);
+      padding: 28px;
+      box-shadow: var(--sombra);
+    }
+    .historial-card h3 {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 20px;
+    }
+    .historial-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .historial-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--fondo);
+      color: var(--texto-2);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .historial-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--borde);
+      color: var(--texto);
+    }
+    .historial-table tr:last-child td { border-bottom: none; }
+    .badge-nivel {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-bajo { background:#d1fae5; color:#065f46; }
+    .badge-moderado { background:#fef9c3; color:#92400e; }
+    .badge-alto { background:#fee2e2; color:#7f1d1d; }
+
+    /* ── ESTADO VACÍO ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--texto-2);
+    }
+    .empty-state i { font-size: 3rem; opacity: 0.3; margin-bottom: 16px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ── ANIMACIÓN FADE-IN ── */
+    @keyframes fadeInUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .fade-in { animation: fadeInUp 0.5s ease both; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .navbar { padding: 0 16px; }
+      .nav-links { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .kpi-grid  { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════
+       NAVBAR – presente en todas las pantallas
+  ══════════════════════════════════════ -->
+  <nav class="navbar">
+    <!-- Logo: clic lleva a pantalla inicio -->
+    <a class="navbar-brand" href="#" onclick="mostrarPantalla('inicio')">
+      <div class="logo-icon"><i class="fa-solid fa-shield-heart"></i></div>
+      FitSafe AI
+    </a>
+    <ul class="nav-links">
+      <!-- Cada enlace llama a mostrarPantalla() al hacer clic -->
+      <li><a onclick="mostrarPantalla('inicio')" class="active-nav" id="nav-inicio">Inicio</a></li>
+      <li><a onclick="mostrarPantalla('evaluacion')" id="nav-evaluacion">Evaluación</a></li>
+      <li><a onclick="mostrarPantalla('resultados')" id="nav-resultados">Resultados</a></li>
+      <li><a onclick="mostrarPantalla('dashboard')" id="nav-dashboard">Dashboard</a></li>
+    </ul>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════
+       PANTALLA 1 – INICIO
+       Presentación de la aplicación y beneficios
+  ══════════════════════════════════════════════════════════ -->
+  <section id="screen-inicio" class="screen active">
+    <!-- Hero / banner principal -->
+    <div class="hero">
+      <!-- Badge de presentación -->
+      <span class="hero-badge">
+        <i class="fa-solid fa-circle-check"></i>
+        Fisioterapia Preventiva con IA
+      </span>
+
+      <!-- Icono / ilustración central -->
+      <div class="hero-visual">
+        <i class="fa-solid fa-person-running"></i>
+      </div>
+
+      <!-- Título y descripción -->
+      <h1>Entrena <span>seguro</span>, entrena <span>inteligente</span></h1>
+      <p>
+        Evalúa tu estado físico antes de cada sesión con nuestro motor de
+        inteligencia artificial y previene lesiones musculoesqueléticas.
+      </p>
+
+      <!-- CTA principal -->
+      <button class="btn-primary" onclick="mostrarPantalla('evaluacion')">
+        <i class="fa-solid fa-play"></i>
+        Comenzar Evaluación
+      </button>
+    </div>
+
+    <!-- ── Tarjetas de beneficios ── -->
+    <div class="benefits-grid">
+      <div class="benefit-card fade-in">
+        <div class="benefit-icon" style="background:rgba(129,236,134,0.15);">
+          <i class="fa-solid fa-shield-halved" style="color:var(--verde)"></i>
+        </div>
+        <h3>Prevención de Lesiones</h3>
+        <p>Detectamos factores de riesgo antes de que se conviertan en lesiones reales.</p>
+      </div>
+      <div class="benefit-card fade-in" style="animation-delay:0.1s">
+        <div class="benefit-icon" style="background:rgba(42,48,86,0.08);">
+          <i class="fa-solid fa-brain" style="color:var(--azul)"></i>
+        </div>
+        <h3>Evaluación Inteligente</h3>
+        <p>Algoritmo que analiza sueño, fatiga, dolor y estrés para calcular tu riesgo.</p>
+      </div>
+      <div class="benefit-card fade-in" style="animation-delay:0.2s">
+        <div class="benefit-icon" style="background:rgba(234,179,8,0.12);">
+          <i class="fa-solid fa-list-check" style="color:var(--amarillo)"></i>
+        </div>
+        <h3>Recomendaciones Personalizadas</h3>
+        <p>Ejercicios adaptados a tu grupo muscular objetivo y nivel de riesgo actual.</p>
+      </div>
+      <div class="benefit-card fade-in" style="animation-delay:0.3s">
+        <div class="benefit-icon" style="background:rgba(239,68,68,0.1);">
+          <i class="fa-solid fa-heart-pulse" style="color:var(--rojo)"></i>
+        </div>
+        <h3>Recuperación Activa</h3>
+        <p>Protocolo específico de recuperación cuando tu cuerpo necesita descanso.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       PANTALLA 2 – FORMULARIO DE EVALUACIÓN
+       Organizado en secciones: Datos → Estado → Dolor → Antecedentes → Entrenamiento
+  ══════════════════════════════════════════════════════════ -->
+  <section id="screen-evaluacion" class="screen">
+    <div class="eval-container">
+      <!-- Encabezado -->
+      <div class="eval-header">
+        <h2>Evaluación de Riesgo</h2>
+        <p>Completa todos los campos para obtener un análisis preciso de tu estado físico</p>
+      </div>
+
+      <!-- Barra de progreso visual -->
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+
+      <!-- ── SECCIÓN 1: DATOS PERSONALES ── -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <i class="fa-solid fa-user"></i>
+          Datos Personales
+        </div>
+        <div class="form-grid">
+          <!-- Nombre: input de texto libre -->
+          <div class="form-group">
+            <label for="nombre">Nombre completo *</label>
+            <input type="text" id="nombre" placeholder="Ej. Carlos Rodríguez" />
+            <span class="error-msg" id="err-nombre">Ingresa tu nombre</span>
+          </div>
+          <!-- Edad: número entre 14 y 80 -->
+          <div class="form-group">
+            <label for="edad">Edad *</label>
+            <input type="number" id="edad" placeholder="Ej. 25" min="14" max="80" />
+            <span class="error-msg" id="err-edad">Edad entre 14 y 80 años</span>
+          </div>
+          <!-- Sexo: select -->
+          <div class="form-group">
+            <label for="sexo">Sexo biológico</label>
+            <select id="sexo">
+              <option value="">Seleccionar…</option>
+              <option value="masculino">Masculino</option>
+              <option value="femenino">Femenino</option>
+              <option value="otro">Otro / No especificar</option>
+            </select>
+          </div>
+          <!-- Peso en kg -->
+          <div class="form-group">
+            <label for="peso">Peso (kg)</label>
+            <input type="number" id="peso" placeholder="Ej. 70" min="30" max="250" />
+          </div>
+          <!-- Estatura en cm -->
+          <div class="form-group">
+            <label for="estatura">Estatura (cm)</label>
+            <input type="number" id="estatura" placeholder="Ej. 175" min="100" max="230" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECCIÓN 2: ESTADO ACTUAL ── -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <i class="fa-solid fa-heart-pulse"></i>
+          Estado Actual
+        </div>
+        <div class="form-grid">
+          <!-- Horas de sueño -->
+          <div class="form-group">
+            <label for="sueno">Horas de sueño anoche *</label>
+            <input type="number" id="sueno" placeholder="Ej. 7" min="0" max="12" step="0.5" />
+            <span class="error-msg" id="err-sueno">Ingresa las horas de sueño (0-12)</span>
+          </div>
+          <!-- Hidratación: select descriptivo -->
+          <div class="form-group">
+            <label for="hidratacion">Hidratación diaria</label>
+            <select id="hidratacion">
+              <option value="3">Excelente (&gt;2L)</option>
+              <option value="2" selected>Buena (1.5–2L)</option>
+              <option value="1">Regular (1–1.5L)</option>
+              <option value="0">Insuficiente (&lt;1L)</option>
+            </select>
+          </div>
+          <!-- Días consecutivos entrenando -->
+          <div class="form-group">
+            <label for="diasConsec">Días consecutivos entrenando *</label>
+            <input type="number" id="diasConsec" placeholder="Ej. 3" min="0" max="14" />
+            <span class="error-msg" id="err-dias">Ingresa los días (0-14)</span>
+          </div>
+
+          <!-- ── SLIDERS de fatiga, dolor y estrés ── -->
+          <!-- Cada slider tiene un badge que se actualiza en tiempo real via oninput -->
+          <div class="form-group slider-group">
+            <div class="slider-label-row">
+              <label>Nivel de Fatiga</label>
+              <!-- El span mostrará el valor numérico del slider -->
+              <span class="slider-value-badge" id="val-fatiga">5</span>
+            </div>
+            <!-- oninput: actualiza badge y llama a actualizarProgreso() -->
+            <input type="range" id="fatiga" min="1" max="10" value="5"
+                   oninput="document.getElementById('val-fatiga').textContent=this.value; actualizarProgreso()">
+            <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--texto-2);margin-top:4px;">
+              <span>1 – Mínima</span><span>10 – Extrema</span>
+            </div>
+          </div>
+
+          <div class="form-group slider-group">
+            <div class="slider-label-row">
+              <label>Nivel de Dolor</label>
+              <span class="slider-value-badge" id="val-dolor">3</span>
+            </div>
+            <input type="range" id="dolor" min="1" max="10" value="3"
+                   oninput="document.getElementById('val-dolor').textContent=this.value; actualizarProgreso()">
+            <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--texto-2);margin-top:4px;">
+              <span>1 – Sin dolor</span><span>10 – Insoportable</span>
+            </div>
+          </div>
+
+          <div class="form-group slider-group">
+            <div class="slider-label-row">
+              <label>Nivel de Estrés</label>
+              <span class="slider-value-badge" id="val-estres">4</span>
+            </div>
+            <input type="range" id="estres" min="1" max="10" value="4"
+                   oninput="document.getElementById('val-estres').textContent=this.value; actualizarProgreso()">
+            <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--texto-2);margin-top:4px;">
+              <span>1 – Tranquilo</span><span>10 – Muy estresado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECCIÓN 3: ZONA DE DOLOR ── -->
+      <!-- Checkboxes múltiples: el usuario puede seleccionar varias zonas -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <i class="fa-solid fa-bone"></i>
+          Zona de Dolor / Molestia
+        </div>
+        <div class="checkbox-grid" id="zonasDolor">
+          <!-- Macro: para cada opción generamos un "chip" personalizado -->
+          <!-- La función toggleChip() maneja la selección visual -->
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="ninguna"> <i class="fa-solid fa-check"></i> Ninguna
+          </label>
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="cuello"> <i class="fa-solid fa-person"></i> Cuello
+          </label>
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="hombro"> <i class="fa-solid fa-person-walking"></i> Hombro
+          </label>
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="espalda_alta"> <i class="fa-solid fa-spa"></i> Espalda Alta
+          </label>
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="espalda_baja"> <i class="fa-solid fa-person-cane"></i> Espalda Baja
+          </label>
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="cadera"> Cadera
+          </label>
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="rodilla"> Rodilla
+          </label>
+          <label class="checkbox-chip" onclick="toggleChip(this)">
+            <input type="checkbox" name="zona" value="tobillo"> Tobillo
+          </label>
+        </div>
+      </div>
+
+      <!-- ── SECCIÓN 4: ANTECEDENTES ── -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <i class="fa-solid fa-notes-medical"></i>
+          Antecedentes de Lesiones
+        </div>
+
+        <!-- Pregunta: ¿lesiones previas? -->
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>¿Has sufrido lesiones musculoesqueléticas previas?</label>
+          <div class="radio-group" style="margin-top:10px;">
+            <!-- onchange llama a toggleLesionDetalles() para mostrar/ocultar campos -->
+            <label class="radio-option">
+              <input type="radio" name="lesionPrevia" value="si" onchange="toggleLesionDetalles(true)"> Sí
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="lesionPrevia" value="no" onchange="toggleLesionDetalles(false)" checked> No
+            </label>
+          </div>
+        </div>
+
+        <!-- Campos condicionales: solo visibles si respondió "Sí" -->
+        <!-- JavaScript agrega/quita la clase .visible para mostrar/ocultar -->
+        <div id="lesion-detalles">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tipoLesion">Tipo de lesión</label>
+              <select id="tipoLesion">
+                <option value="">Seleccionar…</option>
+                <option value="esguince">Esguince / Distensión ligamentosa</option>
+                <option value="desgarro">Desgarro muscular</option>
+                <option value="fractura">Fractura</option>
+                <option value="tendinitis">Tendinitis / Tendinopatía</option>
+                <option value="hernia">Hernia de disco</option>
+                <option value="otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tiempoLesion">Tiempo desde la lesión</label>
+              <select id="tiempoLesion">
+                <option value="reciente">Menos de 4 semanas (aguda)</option>
+                <option value="subaguda">4–12 semanas (subaguda)</option>
+                <option value="cronica">Más de 3 meses (crónica)</option>
+                <option value="resuelta">Completamente resuelta</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="zonaLesion">Zona afectada</label>
+              <select id="zonaLesion">
+                <option value="">Seleccionar…</option>
+                <option>Hombro</option><option>Rodilla</option>
+                <option>Espalda baja</option><option>Tobillo</option>
+                <option>Cadera</option><option>Cuello</option>
+                <option>Muñeca</option><option>Otra</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECCIÓN 5: GRUPO MUSCULAR ── -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <i class="fa-solid fa-dumbbell"></i>
+          ¿Qué vas a entrenar hoy?
+        </div>
+        <!-- Solo una opción seleccionable (radio chips) -->
+        <div class="checkbox-grid" id="grupoMuscular">
+          <!-- Cada chip llama a seleccionarMuscular(this) – radio behavior -->
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'pecho')"><input type="radio" name="muscular"> Pecho</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'espalda')"><input type="radio" name="muscular"> Espalda</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'hombros')"><input type="radio" name="muscular"> Hombros</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'biceps')"><input type="radio" name="muscular"> Bíceps</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'triceps')"><input type="radio" name="muscular"> Tríceps</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'abdomen')"><input type="radio" name="muscular"> Abdomen</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'cuadriceps')"><input type="radio" name="muscular"> Cuádriceps</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'femoral')"><input type="radio" name="muscular"> Femoral</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'gluteos')"><input type="radio" name="muscular"> Glúteos</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'pantorrillas')"><input type="radio" name="muscular"> Pantorrillas</label>
+          <label class="checkbox-chip" onclick="seleccionarMuscular(this,'pierna_completa')"><input type="radio" name="muscular"> Pierna Completa</label>
+        </div>
+        <span class="error-msg visible" id="err-muscular" style="display:none">Selecciona un grupo muscular</span>
+      </div>
+
+      <!-- ── BOTÓN ANALIZAR RIESGO ── -->
+      <button class="btn-analizar" onclick="analizarRiesgo()">
+        <i class="fa-solid fa-magnifying-glass-chart"></i>
+        Analizar Riesgo
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       PANTALLA 3 – RESULTADOS
+       Muestra puntaje, nivel, factores y recomendaciones
+  ══════════════════════════════════════════════════════════ -->
+  <section id="screen-resultados" class="screen">
+    <div class="results-container">
+      <!-- Encabezado dinámico -->
+      <div class="results-header">
+        <h2>Resultado de tu Evaluación</h2>
+        <p id="res-nombre-subtitle" style="color:var(--texto-2)"></p>
+      </div>
+
+      <!-- Tarjeta principal: puntaje + nivel + descripción -->
+      <!-- JavaScript asigna clase bajo/moderado/alto dinámicamente -->
+      <div id="riskCard" class="risk-card bajo fade-in">
+        <p class="risk-label bajo" id="res-nivel">Riesgo Bajo</p>
+        <p class="risk-score bajo" id="res-score">0</p>
+        <p style="font-size:0.78rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;" id="res-nivel-label">/ 100</p>
+        <p class="risk-description" id="res-desc">Descripción personalizada aquí.</p>
+      </div>
+
+      <!-- Lista de factores identificados -->
+      <div class="factors-list fade-in">
+        <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--amarillo)"></i> Factores Identificados</h3>
+        <div id="factoresList">
+          <!-- Generado dinámicamente por JavaScript -->
+        </div>
+      </div>
+
+      <!-- Recomendaciones / Módulo de recuperación – generado por JS -->
+      <div id="recomendacionesSection"></div>
+
+      <!-- Botones de navegación -->
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:28px;">
+        <button class="btn-primary" onclick="mostrarPantalla('dashboard')">
+          <i class="fa-solid fa-chart-line"></i> Ver Dashboard
+        </button>
+        <button class="btn-secondary" onclick="mostrarPantalla('evaluacion')">
+          <i class="fa-solid fa-rotate-left"></i> Nueva Evaluación
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       PANTALLA 4 – DASHBOARD
+       KPIs, gráficas Chart.js, historial de evaluaciones
+  ══════════════════════════════════════════════════════════ -->
+  <section id="screen-dashboard" class="screen">
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <h2><i class="fa-solid fa-chart-pie" style="color:var(--azul)"></i> Dashboard Analítico</h2>
+        <button class="btn-secondary" onclick="mostrarPantalla('evaluacion')">
+          <i class="fa-solid fa-plus"></i> Nueva Evaluación
+        </button>
+      </div>
+
+      <!-- ── KPIs ── -->
+      <div class="kpi-grid">
+        <div class="kpi-card azul">
+          <div class="kpi-icon" style="background:rgba(42,48,86,0.1);">
+            <i class="fa-solid fa-clipboard-list" style="color:var(--azul)"></i>
+          </div>
+          <!-- id="kpi-total": JavaScript actualiza este valor -->
+          <div class="kpi-value" id="kpi-total" style="color:var(--azul)">0</div>
+          <div class="kpi-label">Total Evaluaciones</div>
+        </div>
+        <div class="kpi-card verde">
+          <div class="kpi-icon" style="background:rgba(129,236,134,0.15);">
+            <i class="fa-solid fa-percent" style="color:#059669"></i>
+          </div>
+          <div class="kpi-value" id="kpi-promedio" style="color:#059669">—</div>
+          <div class="kpi-label">Riesgo Promedio</div>
+        </div>
+        <div class="kpi-card amarillo">
+          <div class="kpi-icon" style="background:rgba(234,179,8,0.12);">
+            <i class="fa-solid fa-clock-rotate-left" style="color:#92400e"></i>
+          </div>
+          <div class="kpi-value" id="kpi-ultimo" style="color:#92400e;font-size:1.4rem">—</div>
+          <div class="kpi-label">Último Resultado</div>
+        </div>
+        <div class="kpi-card rojo">
+          <div class="kpi-icon" style="background:rgba(239,68,68,0.1);">
+            <i class="fa-solid fa-arrow-trend-up" style="color:var(--rojo)"></i>
+          </div>
+          <div class="kpi-value" id="kpi-tendencia" style="color:var(--rojo);font-size:1.4rem">—</div>
+          <div class="kpi-label">Tendencia General</div>
+        </div>
+      </div>
+
+      <!-- ── GRÁFICAS ── -->
+      <div class="charts-grid">
+        <!-- Gráfica 1: Evolución del riesgo -->
+        <div class="chart-card">
+          <h3><i class="fa-solid fa-wave-square"></i> Evolución del Riesgo</h3>
+          <div class="chart-canvas-wrapper">
+            <!-- canvas es el elemento donde Chart.js dibuja la gráfica -->
+            <canvas id="chartRiesgo"></canvas>
+          </div>
+        </div>
+        <!-- Gráfica 2: Fatiga -->
+        <div class="chart-card">
+          <h3><i class="fa-solid fa-bolt"></i> Evolución de la Fatiga</h3>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chartFatiga"></canvas>
+          </div>
+        </div>
+        <!-- Gráfica 3: Dolor -->
+        <div class="chart-card">
+          <h3><i class="fa-solid fa-face-grimace"></i> Evolución del Dolor</h3>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chartDolor"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HISTORIAL ── -->
+      <div class="historial-card">
+        <h3><i class="fa-solid fa-table-list"></i> Historial de Evaluaciones</h3>
+        <div id="historialBody">
+          <!-- Estado vacío por defecto -->
+          <div class="empty-state">
+            <i class="fa-solid fa-inbox"></i>
+            <p>Aún no hay evaluaciones. Completa tu primera evaluación para ver el historial.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT – LÓGICA DE LA APLICACIÓN
+     ══════════════════════════════════════════════════════════
+  SECCIONES:
+  1. Variables globales y datos de ejercicios
+  2. Navegación entre pantallas
+  3. Interacción de formulario (chips, sliders, campos condicionales)
+  4. Validaciones
+  5. Algoritmo de evaluación de riesgo
+  6. Renderizado de resultados
+  7. Dashboard: KPIs, historial, gráficas Chart.js
+══════════════════════════════════════════════════════════ -->
+<script>
+/* ══════════════════════════════════════════════════════
+   1. VARIABLES GLOBALES
+   ──────────────────────────────────────────────────────
+   historial: Array (arreglo) que guarda todas las evaluaciones
+              realizadas durante la sesión.
+   grupoSeleccionado: String que almacena el grupo muscular elegido.
+   lesionPrevia: Boolean que indica si hay antecedente de lesión.
+   charts: Objeto que referencia las instancias de Chart.js para
+           poder actualizarlas sin crear duplicados.
+══════════════════════════════════════════════════════ */
+let historial = [];          // Array – almacena objetos de evaluación
+let grupoSeleccionado = '';  // String – grupo muscular seleccionado
+let lesionPrevia = false;    // Boolean – si reportó lesión previa
+let charts = {};             // Objeto – referencias a las gráficas Chart.js
+
+/* ══════════════════════════════════════════════════════
+   2. BASE DE DATOS DE EJERCICIOS
+   ──────────────────────────────────────────────────────
+   Objeto JavaScript con ejercicios organizados por grupo muscular.
+   Cada ejercicio es un objeto con propiedades:
+     - nombre, descripcion, tecnica, musculos, errores, seguridad
+   
+   Estructura: ejerciciosDB[grupoMuscular] = [array de ejercicios]
+══════════════════════════════════════════════════════ */
+const ejerciciosDB = {
+  gluteos: [
+    {
+      nombre: "Hip Thrust",
+      descripcion: "Empuje de cadera con barra o mancuerna apoyado en banco.",
+      tecnica: "Espalda apoyada en banco a altura de omóplatos. Pies a ancho de hombros. Impulsa la cadera hacia arriba contrayendo glúteos. Mantén 1 s arriba. Baja controlado.",
+      musculos: "Glúteo mayor, isquiotibiales, erector espinal",
+      errores: "Hiperlordosis lumbar al subir, rodillas colapsando hacia adentro, rango de movimiento incompleto.",
+      seguridad: "Usa almohadilla en barra. Calienta cadera con puentes de glúteo sin carga."
+    },
+    {
+      nombre: "Sentadilla Goblet",
+      descripcion: "Sentadilla frontal sosteniendo mancuerna frente al pecho.",
+      tecnica: "Pies a ancho de hombros o más. Punta de pies ligeramente hacia afuera. Desciende manteniendo pecho erguido y rodillas alineadas con los pies.",
+      musculos: "Glúteo mayor, cuádriceps, isquiotibiales, core",
+      errores: "Rodillas que colapsan, talones que se levantan, torso excesivamente inclinado.",
+      seguridad: "Inicia sin carga para dominar la técnica. Controla la velocidad de descenso."
+    },
+    {
+      nombre: "Peso Muerto Rumano",
+      descripcion: "Bisagra de cadera con barra o mancuernas.",
+      tecnica: "Pies a ancho de cadera. Rodillas ligeramente flexionadas. Baja el peso manteniendo espalda neutra y empujando caderas hacia atrás. Sube extendiendo cadera.",
+      musculos: "Isquiotibiales, glúteo mayor, erector espinal",
+      errores: "Espalda redondeada, no llevar el peso pegado al cuerpo, bajar demasiado.",
+      seguridad: "Prioriza espalda neutra sobre profundidad. Calienta con peso ligero."
+    }
+  ],
+  espalda: [
+    {
+      nombre: "Jalón al Pecho",
+      descripcion: "Tirón vertical de polea alta hacia el pecho.",
+      tecnica: "Agarre prono, ligeramente mayor al ancho de hombros. Lleva la barra al pecho superior activando dorsales. Codos hacia abajo y atrás.",
+      musculos: "Dorsal ancho, bíceps, romboides, trapecio inferior",
+      errores: "Balanceo del tronco, jalón detrás del cuello, no completar el rango.",
+      seguridad: "Mantén la columna neutra. Evita jalón detrás de nuca (riesgo cervical)."
+    },
+    {
+      nombre: "Remo Sentado en Polea",
+      descripcion: "Tirón horizontal de polea baja hacia el abdomen.",
+      tecnica: "Espalda erguida. Jala hacia el abdomen bajo. Codos cerca del cuerpo. Aprieta escápulas al final del movimiento.",
+      musculos: "Dorsal ancho, romboides, trapecio medio, bíceps",
+      errores: "Inercia con el tronco, no retraer escápulas, agarre demasiado amplio.",
+      seguridad: "Control total en fase excéntrica (vuelta). Pesos moderados para preservar lumbar."
+    },
+    {
+      nombre: "Face Pull",
+      descripcion: "Polea alta a nivel de cara para salud del manguito.",
+      tecnica: "Agarre con cuerda. Jala hacia la cara separando manos. Codos a altura de hombros o más.",
+      musculos: "Deltoides posterior, manguito rotador, romboides",
+      errores: "Codos por debajo de los hombros, peso excesivo, movimiento sin control.",
+      seguridad: "Ejercicio de salud articular. Prioriza calidad sobre cantidad de carga."
+    }
+  ],
+  pecho: [
+    {
+      nombre: "Press de Banca Plano",
+      descripcion: "Empuje horizontal con barra o mancuernas en banco plano.",
+      tecnica: "Agarre a ~1.5x ancho de hombros. Baja controlado al pecho. Empuja verticalmente. Escápulas retraídas y deprimidas durante todo el movimiento.",
+      musculos: "Pectoral mayor, deltoides anterior, tríceps",
+      errores: "Rebotar la barra en el pecho, levantar los pies, pérdida de arco natural de la espalda.",
+      seguridad: "Siempre con spotter o en jaula. Calentamiento con peso ligero."
+    },
+    {
+      nombre: "Press Inclinado (30°)",
+      descripcion: "Press con banco inclinado para mayor énfasis en pectoral superior.",
+      tecnica: "Banco a 30–45°. Misma mecánica que press plano. Barra baja a la parte superior del pecho.",
+      musculos: "Pectoral mayor (porción clavicular), deltoides anterior, tríceps",
+      errores: "Inclinación excesiva (>45° → domina deltoides), codos muy abiertos.",
+      seguridad: "No uses grip cerrado. Verifica ajuste del banco antes de iniciar."
+    },
+    {
+      nombre: "Aperturas con Mancuernas",
+      descripcion: "Aislamiento del pectoral en banco plano con movimiento de apertura.",
+      tecnica: "Codos con ligera flexión fija. Baja mancuernas lateralmente hasta estiramiento. Junta en arco hacia arriba sin chocar.",
+      musculos: "Pectoral mayor (estiramiento máximo), deltoides anterior",
+      errores: "Exceso de peso, codos completamente extendidos, rango de movimiento incompleto.",
+      seguridad: "Siente el estiramiento pero no fuerces. Peso moderado, alta calidad."
+    }
+  ],
+  pierna_completa: [
+    {
+      nombre: "Sentadilla con Barra",
+      descripcion: "Rey de los ejercicios compuestos para pierna completa.",
+      tecnica: "Barra en trapecios. Pies a ancho de hombros. Desciende hasta paralelo o más. Rodillas alineadas con pies. Pecho erguido.",
+      musculos: "Cuádriceps, glúteos, isquiotibiales, core, erector espinal",
+      errores: "Rodillas hacia adentro (valgo), talones despegados, espalda redondeada, descenso incompleto.",
+      seguridad: "Aprende la técnica sin carga. Usa jaula de seguridad. Calienta progresivamente."
+    },
+    {
+      nombre: "Prensa de Piernas",
+      descripcion: "Empuje con plataforma inclinada para cuádriceps y glúteos.",
+      tecnica: "Pies a ancho de caderas. No bloquees rodillas al extender. Baja controlado sin que la pelvis ruede.",
+      musculos: "Cuádriceps, glúteos, isquiotibiales",
+      errores: "Rodillas que colapsan, pelvis que rueda al bajar, bloqueo de rodillas.",
+      seguridad: "Mantén lumbares contra el respaldo. No cierres completamente las rodillas."
+    },
+    {
+      nombre: "Zancadas (Lunges)",
+      descripcion: "Zancadas alternas para desarrollo funcional de pierna.",
+      tecnica: "Paso largo adelante. Rodilla trasera cerca del suelo sin tocarlo. Torso erguido. Rodilla delantera alineada con el pie.",
+      musculos: "Cuádriceps, glúteos, isquiotibiales, estabilizadores",
+      errores: "Rodilla delantera que supera la punta del pie, torso inclinado, pérdida de equilibrio.",
+      seguridad: "Inicia con peso corporal. Terreno firme y uniforme."
+    }
+  ],
+  // Grupos musculares menores – recomendación simplificada
+  hombros: [],
+  biceps: [],
+  triceps: [],
+  abdomen: [],
+  cuadriceps: [],
+  femoral: [],
+  pantorrillas: []
+};
+
+/* Recomendaciones genéricas para grupos sin base de datos extensa */
+const recomendacionesGenericas = {
+  hombros:     ["Press militar", "Elevaciones laterales", "Face Pull"],
+  biceps:      ["Curl con barra", "Curl martillo", "Curl en banco Scott"],
+  triceps:     ["Press francés", "Extensión en polea", "Fondos en banco"],
+  abdomen:     ["Plancha frontal", "Crunch en suelo", "Rueda abdominal"],
+  cuadriceps:  ["Extensión de cuádriceps", "Hack squat", "Sentadilla búlgara"],
+  femoral:     ["Curl femoral tumbado", "Peso muerto rumano", "Good mornings"],
+  pantorrillas:["Elevación de talones de pie", "Elevación sentado", "Saltos de cuerda"]
+};
+
+/* ══════════════════════════════════════════════════════
+   3. NAVEGACIÓN ENTRE PANTALLAS
+   ──────────────────────────────────────────────────────
+   mostrarPantalla(id): función que oculta todas las pantallas
+   y muestra solo la indicada por parámetro.
+   
+   Parámetros:
+     id (String): identificador de la pantalla a mostrar
+                  ('inicio', 'evaluacion', 'resultados', 'dashboard')
+   
+   Algoritmo:
+     1. Obtener todos los elementos con clase .screen
+     2. Para cada uno: quitar clase 'active' (ocultar)
+     3. Mostrar la pantalla objetivo añadiendo 'active'
+     4. Actualizar estilo de los links del navbar
+     5. Scroll al inicio de la página
+══════════════════════════════════════════════════════ */
+function mostrarPantalla(id) {
+  // Paso 1–2: ocultar todas las pantallas iterando el NodeList
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+  // Paso 3: mostrar la pantalla objetivo
+  document.getElementById('screen-' + id).classList.add('active');
+
+  // Paso 4: resaltar el link activo en el navbar
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active-nav'));
+  const navLink = document.getElementById('nav-' + id);
+  if (navLink) navLink.classList.add('active-nav');
+
+  // Si abrimos el dashboard, actualizamos KPIs y gráficas
+  if (id === 'dashboard') actualizarDashboard();
+
+  // Paso 5: scroll a la parte superior
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ══════════════════════════════════════════════════════
+   4. INTERACCIÓN DEL FORMULARIO
+   ══════════════════════════════════════════════════════ */
+
+/* toggleChip(chip)
+   ──────────────────────────────────────────────────────
+   Alterna la clase CSS .selected en un chip de checkbox.
+   
+   Parámetros:
+     chip (HTMLElement): el label que actúa como chip
+   
+   Lógica: si el chip ya está seleccionado → lo deselecciona
+           si no lo está → lo selecciona
+*/
+function toggleChip(chip) {
+  // Retrasamos para que el navegador procese el evento nativo primero
+  setTimeout(() => {
+    const input = chip.querySelector('input');
+    if (input && input.type === 'checkbox') {
+      chip.classList.toggle('selected', input.checked);
+    }
+  }, 0);
+  actualizarProgreso();
+}
+
+/* seleccionarMuscular(chip, grupo)
+   ──────────────────────────────────────────────────────
+   Selección exclusiva (tipo radio) para grupo muscular.
+   Solo un chip puede estar seleccionado a la vez.
+   
+   Parámetros:
+     chip  (HTMLElement): chip que se activó
+     grupo (String): nombre del grupo muscular
+*/
+function seleccionarMuscular(chip, grupo) {
+  grupoSeleccionado = grupo; // Actualiza la variable global
+  // Deseleccionamos todos los chips del contenedor
+  document.querySelectorAll('#grupoMuscular .checkbox-chip')
+    .forEach(c => c.classList.remove('selected'));
+  // Seleccionamos solo el chip pulsado
+  chip.classList.add('selected');
+  document.getElementById('err-muscular').style.display = 'none';
+  actualizarProgreso();
+}
+
+/* toggleLesionDetalles(mostrar)
+   ──────────────────────────────────────────────────────
+   Muestra u oculta el bloque de campos condicionales de lesión previa.
+   Esta es la manipulación del DOM condicional más clara del proyecto.
+   
+   Parámetros:
+     mostrar (Boolean): true = mostrar; false = ocultar
+*/
+function toggleLesionDetalles(mostrar) {
+  lesionPrevia = mostrar; // Actualiza variable global
+  const detalles = document.getElementById('lesion-detalles');
+  // Añadir/quitar clase .visible cambia display vía CSS
+  if (mostrar) {
+    detalles.classList.add('visible');
+  } else {
+    detalles.classList.remove('visible');
+  }
+}
+
+/* actualizarProgreso()
+   ──────────────────────────────────────────────────────
+   Calcula y actualiza visualmente la barra de progreso
+   del formulario según cuántos campos obligatorios están llenos.
+   
+   Campos requeridos: nombre, edad, sueño, diasConsec, grupoSeleccionado
+*/
+function actualizarProgreso() {
+  let completados = 0;
+  const total = 5;
+
+  if (document.getElementById('nombre').value.trim()) completados++;
+  if (document.getElementById('edad').value)          completados++;
+  if (document.getElementById('sueno').value)         completados++;
+  if (document.getElementById('diasConsec').value)    completados++;
+  if (grupoSeleccionado)                              completados++;
+
+  const porcentaje = (completados / total) * 100;
+  // Manipulación del DOM: cambiamos la propiedad CSS 'width'
+  document.getElementById('progressBar').style.width = porcentaje + '%';
+}
+
+/* ══════════════════════════════════════════════════════
+   5. VALIDACIONES
+   ──────────────────────────────────────────────────────
+   validarFormulario(): comprueba todos los campos obligatorios
+   y muestra mensajes de error. Retorna true si todo es válido.
+   
+   Retorna: Boolean (true = válido, false = hay errores)
+══════════════════════════════════════════════════════ */
+function validarFormulario() {
+  let esValido = true; // Bandera de validación
+
+  /* Función auxiliar: marca un campo como inválido y muestra mensaje */
+  function marcarError(inputId, errId) {
+    const input = document.getElementById(inputId);
+    const err   = document.getElementById(errId);
+    input.classList.add('invalid');
+    err.classList.add('visible');
+    esValido = false; // Si hay un error, el formulario no es válido
+  }
+
+  /* Función auxiliar: quita estado de error */
+  function limpiarError(inputId, errId) {
+    document.getElementById(inputId).classList.remove('invalid');
+    document.getElementById(errId).classList.remove('visible');
+  }
+
+  // ── Validar Nombre ──
+  const nombre = document.getElementById('nombre').value.trim();
+  if (nombre.length < 2) {
+    marcarError('nombre', 'err-nombre');
+  } else {
+    limpiarError('nombre', 'err-nombre');
+  }
+
+  // ── Validar Edad ── (debe ser número entre 14 y 80)
+  const edad = parseInt(document.getElementById('edad').value);
+  if (isNaN(edad) || edad < 14 || edad > 80) {
+    marcarError('edad', 'err-edad');
+  } else {
+    limpiarError('edad', 'err-edad');
+  }
+
+  // ── Validar Sueño ── (0 a 12 horas)
+  const sueno = parseFloat(document.getElementById('sueno').value);
+  if (isNaN(sueno) || sueno < 0 || sueno > 12) {
+    marcarError('sueno', 'err-sueno');
+  } else {
+    limpiarError('sueno', 'err-sueno');
+  }
+
+  // ── Validar Días consecutivos ──
+  const dias = parseInt(document.getElementById('diasConsec').value);
+  if (isNaN(dias) || dias < 0 || dias > 14) {
+    marcarError('diasConsec', 'err-dias');
+  } else {
+    limpiarError('diasConsec', 'err-dias');
+  }
+
+  // ── Validar Grupo Muscular ──
+  if (!grupoSeleccionado) {
+    document.getElementById('err-muscular').style.display = 'block';
+    esValido = false;
+  }
+
+  return esValido; // Retorna true solo si todos los campos son válidos
+}
+
+/* ══════════════════════════════════════════════════════
+   6. ALGORITMO DE EVALUACIÓN DE RIESGO
+   ──────────────────────────────────────────────────────
+   calcularRiesgo(datos): motor de puntuación que transforma
+   los datos del formulario en un puntaje de riesgo 0–100.
+   
+   METODOLOGÍA: sistema de puntos acumulativos
+   - Cada factor de riesgo suma puntos según su severidad
+   - Al final se normaliza el total a escala 0–100
+   - Se determina el nivel: bajo (<35), moderado (35–64), alto (≥65)
+   
+   Parámetros:
+     datos (Object): objeto con todos los valores del formulario
+   
+   Retorna (Object):
+     puntaje (Number): 0–100
+     nivel   (String): 'bajo' | 'moderado' | 'alto'
+     factores (Array): lista de factores identificados
+══════════════════════════════════════════════════════ */
+function calcularRiesgo(datos) {
+  let puntos = 0;        // Acumulador de puntos de riesgo
+  let factores = [];     // Array que registra los factores identificados
+
+  /* ── FACTOR 1: Sueño
+     Lógica: menos horas = más riesgo.
+     Umbral clínico recomendado: ≥7 h para adultos activos */
+  if (datos.sueno < 5) {
+    puntos += 30; // Privación severa
+    factores.push({ tipo:'alto', texto:'Sueño insuficiente (< 5h): recuperación muy comprometida' });
+  } else if (datos.sueno < 7) {
+    puntos += 15; // Privación moderada
+    factores.push({ tipo:'moderado', texto:'Sueño subóptimo (5–7h): recuperación parcialmente comprometida' });
+  } else {
+    factores.push({ tipo:'bajo', texto:'Sueño adecuado (≥ 7h): recuperación favorable' });
+  }
+
+  /* ── FACTOR 2: Fatiga (escala 1–10)
+     Cada punto de fatiga suma 2.5 pts de riesgo (máx 22.5) */
+  const pesoFatiga = (datos.fatiga - 1) * 2.5;
+  puntos += pesoFatiga;
+  if (datos.fatiga >= 7) {
+    factores.push({ tipo:'alto', texto:`Fatiga alta (${datos.fatiga}/10): sistema nervioso sobrecargado` });
+  } else if (datos.fatiga >= 4) {
+    factores.push({ tipo:'moderado', texto:`Fatiga moderada (${datos.fatiga}/10): considerar reducir intensidad` });
+  } else {
+    factores.push({ tipo:'bajo', texto:`Fatiga baja (${datos.fatiga}/10): buen estado de energía` });
+  }
+
+  /* ── FACTOR 3: Dolor (escala 1–10)
+     El dolor es el indicador más sensible; pesos mayores */
+  if (datos.dolor >= 6) {
+    puntos += 25;
+    factores.push({ tipo:'alto', texto:`Dolor significativo (${datos.dolor}/10): contraindicado entrenar con intensidad` });
+  } else if (datos.dolor >= 3) {
+    puntos += 12;
+    factores.push({ tipo:'moderado', texto:`Dolor leve-moderado (${datos.dolor}/10): entrenar con precaución` });
+  } else {
+    factores.push({ tipo:'bajo', texto:`Sin dolor relevante (${datos.dolor}/10): condición favorable` });
+  }
+
+  /* ── FACTOR 4: Estrés (escala 1–10)
+     El estrés psicológico eleva el cortisol, aumentando riesgo de lesión */
+  if (datos.estres >= 7) {
+    puntos += 10;
+    factores.push({ tipo:'alto', texto:`Estrés elevado (${datos.estres}/10): cortisol alto → mayor riesgo` });
+  } else if (datos.estres >= 4) {
+    puntos += 5;
+    factores.push({ tipo:'moderado', texto:`Estrés moderado (${datos.estres}/10): monitorear durante el entrenamiento` });
+  }
+
+  /* ── FACTOR 5: Lesión previa
+     Antecedente de lesión es el predictor de riesgo más robusto */
+  if (datos.lesionPrevia) {
+    const pesoLesion = datos.tiempoLesion === 'reciente' ? 20 :
+                       datos.tiempoLesion === 'subaguda' ? 12 :
+                       datos.tiempoLesion === 'cronica'  ? 8  : 3;
+    puntos += pesoLesion;
+    factores.push({ tipo: pesoLesion > 10 ? 'alto' : 'moderado',
+      texto: `Lesión previa (${datos.tiempoLesion}): requiere especial atención en la zona afectada` });
+  }
+
+  /* ── FACTOR 6: Días consecutivos entrenando
+     La sobrecarga acumulada sin descanso es causa principal de lesiones por sobreuso */
+  if (datos.diasConsec > 5) {
+    puntos += 15;
+    factores.push({ tipo:'alto', texto:`${datos.diasConsec} días seguidos entrenando: riesgo por sobreentrenamiento` });
+  } else if (datos.diasConsec >= 4) {
+    puntos += 7;
+    factores.push({ tipo:'moderado', texto:`${datos.diasConsec} días consecutivos: considera incluir un día de descanso activo` });
+  } else {
+    factores.push({ tipo:'bajo', texto:`${datos.diasConsec} días consecutivos: ciclo de entrenamiento saludable` });
+  }
+
+  /* ── FACTOR 7: Hidratación
+     Deshidratación leve reduce rendimiento y aumenta lesiones musculares */
+  if (datos.hidratacion == 0) {
+    puntos += 8;
+    factores.push({ tipo:'moderado', texto:'Hidratación insuficiente: aumenta riesgo de calambres y lesiones' });
+  }
+
+  /* ── NORMALIZACIÓN: mapeamos la suma bruta a 0–100
+     Puntaje máximo teórico aproximado: ~120 puntos
+     Fórmula: score = (puntos / 120) × 100, acotado a 100 */
+  let puntaje = Math.min(100, Math.round((puntos / 110) * 100));
+
+  /* ── CLASIFICACIÓN por umbrales ── */
+  let nivel;
+  if (puntaje < 35) {
+    nivel = 'bajo';
+  } else if (puntaje < 65) {
+    nivel = 'moderado';
+  } else {
+    nivel = 'alto';
+  }
+
+  return { puntaje, nivel, factores };
+}
+
+/* ══════════════════════════════════════════════════════
+   7. FUNCIÓN PRINCIPAL: analizarRiesgo()
+   ──────────────────────────────────────────────────────
+   Orquesta todo el flujo:
+   1. Valida el formulario
+   2. Recolecta todos los datos
+   3. Calcula el riesgo
+   4. Guarda en historial
+   5. Renderiza resultados
+   6. Navega a pantalla de resultados
+══════════════════════════════════════════════════════ */
+function analizarRiesgo() {
+  // Paso 1: Validar – si hay errores, detenemos la ejecución
+  if (!validarFormulario()) {
+    // Scroll al primer error visible
+    const primerError = document.querySelector('.invalid, .error-msg.visible');
+    if (primerError) primerError.scrollIntoView({ behavior:'smooth', block:'center' });
+    return; // Salida anticipada – no procesamos datos inválidos
+  }
+
+  /* Paso 2: Recolectar datos del formulario
+     Creamos un OBJETO JavaScript con todos los valores */
+  const datos = {
+    nombre:       document.getElementById('nombre').value.trim(),
+    edad:         parseInt(document.getElementById('edad').value),
+    sexo:         document.getElementById('sexo').value,
+    peso:         parseFloat(document.getElementById('peso').value) || null,
+    estatura:     parseFloat(document.getElementById('estatura').value) || null,
+    sueno:        parseFloat(document.getElementById('sueno').value),
+    fatiga:       parseInt(document.getElementById('fatiga').value),
+    dolor:        parseInt(document.getElementById('dolor').value),
+    estres:       parseInt(document.getElementById('estres').value),
+    hidratacion:  parseInt(document.getElementById('hidratacion').value),
+    diasConsec:   parseInt(document.getElementById('diasConsec').value),
+    lesionPrevia: lesionPrevia,
+    tiempoLesion: document.getElementById('tiempoLesion').value,
+    tipoLesion:   document.getElementById('tipoLesion').value,
+    zonaLesion:   document.getElementById('zonaLesion').value,
+    // Obtener zonas de dolor seleccionadas (múltiples checkboxes)
+    zonasDolor:   Array.from(document.querySelectorAll('#zonasDolor input:checked'))
+                       .map(i => i.value),
+    grupoMuscular: grupoSeleccionado,
+    fecha:         new Date().toLocaleDateString('es-CO')
+  };
+
+  // Paso 3: Ejecutar algoritmo de cálculo de riesgo
+  const resultado = calcularRiesgo(datos);
+  datos.puntaje = resultado.puntaje;
+  datos.nivel   = resultado.nivel;
+  datos.factores = resultado.factores;
+
+  // Paso 4: Guardar en el historial (array JavaScript)
+  historial.push(datos); // push() agrega un elemento al final del array
+
+  // Paso 5: Renderizar en la pantalla de resultados
+  renderizarResultados(datos);
+
+  // Paso 6: Navegar a la pantalla de resultados
+  mostrarPantalla('resultados');
+}
+
+/* ══════════════════════════════════════════════════════
+   8. RENDERIZADO DE RESULTADOS
+   ──────────────────────────────────────────────────────
+   renderizarResultados(datos): manipula el DOM para mostrar
+   todos los resultados de la evaluación.
+   
+   Parámetros:
+     datos (Object): objeto con todos los datos y resultado calculado
+══════════════════════════════════════════════════════ */
+function renderizarResultados(datos) {
+  // ── Subtítulo con nombre del usuario ──
+  document.getElementById('res-nombre-subtitle').textContent =
+    `Evaluación de ${datos.nombre} • ${datos.fecha}`;
+
+  // ── Tarjeta de riesgo: puntaje y colores dinámicos ──
+  const card     = document.getElementById('riskCard');
+  const score    = document.getElementById('res-score');
+  const nivel    = document.getElementById('res-nivel');
+  const nivelLbl = document.getElementById('res-nivel-label');
+  const desc     = document.getElementById('res-desc');
+
+  // Remover clases anteriores para evitar conflictos visuales
+  card.className  = `risk-card ${datos.nivel} fade-in`;
+  score.className = `risk-score ${datos.nivel}`;
+  nivel.className = `risk-label ${datos.nivel}`;
+
+  // Actualizar texto del puntaje y nivel
+  score.textContent = datos.puntaje;
+  nivelLbl.textContent = '/ 100';
+
+  // Descripciones personalizadas según nivel
+  const descripciones = {
+    bajo:     `Excelente, ${datos.nombre}! Tu estado físico es óptimo para entrenar. Mantén buenos hábitos de recuperación y ejecuta los ejercicios con técnica correcta.`,
+    moderado: `${datos.nombre}, algunos factores merecen atención. Puedes entrenar pero reduce la intensidad un 20–30%, prioriza el calentamiento y escucha a tu cuerpo.`,
+    alto:     `${datos.nombre}, hoy no es el día ideal para entrenar con intensidad. Tu cuerpo está dando señales de sobrecarga. Prioriza la recuperación activa.`
+  };
+  nivel.textContent = datos.nivel.charAt(0).toUpperCase() + datos.nivel.slice(1) === 'Bajo'
+    ? 'Riesgo Bajo' : datos.nivel === 'moderado' ? 'Riesgo Moderado' : 'Riesgo Alto';
+  nivel.textContent = { bajo:'Riesgo Bajo', moderado:'Riesgo Moderado', alto:'Riesgo Alto' }[datos.nivel];
+  desc.textContent  = descripciones[datos.nivel];
+
+  // ── Factores identificados ──
+  const lista = document.getElementById('factoresList');
+  lista.innerHTML = ''; // Limpiar contenido previo
+
+  const iconos = {
+    bajo:     { icon:'fa-check-circle',    bg:'rgba(129,236,134,0.15)', color:'#059669' },
+    moderado: { icon:'fa-exclamation-circle', bg:'rgba(234,179,8,0.15)', color:'#92400e' },
+    alto:     { icon:'fa-times-circle',    bg:'rgba(239,68,68,0.12)',  color:'#b91c1c' }
+  };
+
+  // Iteramos el array de factores para crear un elemento DOM por cada uno
+  datos.factores.forEach(factor => {
+    const cfg  = iconos[factor.tipo];
+    const item = document.createElement('div');  // Crear elemento div
+    item.className = 'factor-item';
+    // innerHTML: inserta HTML como string dentro del div creado
+    item.innerHTML = `
+      <div class="factor-icon" style="background:${cfg.bg}">
+        <i class="fa-solid ${cfg.icon}" style="color:${cfg.color}"></i>
+      </div>
+      <span>${factor.texto}</span>`;
+    lista.appendChild(item); // Añadir el div al DOM
+  });
+
+  // ── Recomendaciones / Módulo de recuperación ──
+  const seccion = document.getElementById('recomendacionesSection');
+  seccion.innerHTML = ''; // Limpiar
+
+  if (datos.nivel === 'alto') {
+    // Riesgo ALTO: mostrar módulo de recuperación activa
+    seccion.innerHTML = `
+      <div class="alert-alto fade-in">
+        <h3><i class="fa-solid fa-circle-exclamation"></i> Módulo de Recuperación Activa</h3>
+        <p style="color:#7f1d1d;font-size:0.9rem;margin-bottom:16px;">
+          Hoy se recomienda priorizar la recuperación antes que el entrenamiento de alta intensidad.
+        </p>
+        ${['fa-person-walking Caminata ligera (20–30 min a ritmo conversacional)',
+           'fa-circle-dot Movilidad lumbar: rotaciones de columna y cat-cow',
+           'fa-person-praying Movilidad de cadera: círculos y apertura de flexores',
+           'fa-wind Ejercicios respiratorios: respiración diafragmática 4-7-8',
+           'fa-circle Foam Roller: trabajo miofascial en grupos comprometidos',
+           'fa-spa Estiramientos suaves: mantener 30 s sin dolor',
+           'fa-face-smile Técnicas de relajación muscular: relajación progresiva de Jacobson']
+          .map(item => {
+            const [icon, texto] = item.split(' ').reduce((a,w,i)=> i===0?[w,a[1]]:[a[0],a[1]+' '+w], ['','']);
+            return `<div class="recovery-item"><i class="fa-solid ${icon}"></i> ${texto}</div>`;
+          }).join('')}
+      </div>`;
+  } else {
+    // Riesgo BAJO o MODERADO: mostrar ejercicios del grupo muscular
+    const ejercicios = ejerciciosDB[datos.grupoMuscular] || [];
+    const genericos  = recomendacionesGenericas[datos.grupoMuscular] || [];
+
+    let html = `<div class="recommendations-section fade-in">
+      <h3><i class="fa-solid fa-dumbbell"></i> Ejercicios para ${datos.grupoMuscular.replace('_',' ')}</h3>`;
+
+    if (ejercicios.length > 0) {
+      // Iterar sobre el array de ejercicios detallados
+      ejercicios.forEach(ej => {
+        html += `
+          <div class="exercise-card">
+            <h4><i class="fa-solid fa-star" style="color:var(--verde)"></i> ${ej.nombre}</h4>
+            <p>${ej.descripcion}</p>
+            <p><strong>Técnica:</strong> ${ej.tecnica}</p>
+            <p><strong>Músculos:</strong> ${ej.musculos}</p>
+            <p><strong>Errores comunes:</strong> ${ej.errores}</p>
+            <p><strong>Seguridad:</strong> ${ej.seguridad}</p>
+            <div>${['Glúteos','Técnica','Fuerza'].map(t=>`<span class="exercise-tag">${t}</span>`).join('')}</div>
+          </div>`;
+      });
+    } else if (genericos.length > 0) {
+      // Para grupos sin base de datos extensa, mostrar lista simple
+      html += `<p style="color:var(--texto-2);margin-bottom:16px;">Ejercicios recomendados para hoy:</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          ${genericos.map(e => `<div style="background:rgba(42,48,86,0.06);border:1px solid var(--borde);border-radius:10px;padding:10px 16px;font-size:0.88rem;font-weight:600;color:var(--azul)"><i class="fa-solid fa-check" style="color:var(--verde)"></i> ${e}</div>`).join('')}
+        </div>`;
+    }
+
+    // Mensaje obligatorio de seguridad
+    html += `<div class="safety-msg">
+      "La técnica correcta es más importante que la cantidad de peso utilizada.
+      Una ejecución inadecuada aumenta significativamente el riesgo de lesión."
+    </div>`;
+
+    if (datos.nivel === 'moderado') {
+      html += `<div style="background:rgba(234,179,8,0.1);border:1px solid var(--amarillo);border-radius:12px;padding:14px 18px;font-size:0.88rem;color:#78350f;margin-top:12px;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <strong>Riesgo Moderado:</strong> Reduce la intensidad un 20–30%. Calienta 10 min extra y detente si sientes dolor.
+      </div>`;
+    }
+
+    html += `</div>`;
+    seccion.innerHTML = html;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   9. DASHBOARD – KPIs, HISTORIAL y GRÁFICAS
+   ──────────────────────────────────────────────────────
+   actualizarDashboard(): lee el array historial[] y actualiza
+   todos los elementos del dashboard.
+══════════════════════════════════════════════════════ */
+function actualizarDashboard() {
+  const total = historial.length; // .length: propiedad del array
+
+  // ── KPI: Total evaluaciones ──
+  document.getElementById('kpi-total').textContent = total;
+
+  if (total === 0) {
+    // Si no hay evaluaciones, mostrar estado vacío
+    document.getElementById('kpi-promedio').textContent = '—';
+    document.getElementById('kpi-ultimo').textContent   = '—';
+    document.getElementById('kpi-tendencia').textContent = '—';
+    renderizarHistorial();
+    renderizarGraficas();
+    return; // Salida anticipada
+  }
+
+  // ── KPI: Riesgo Promedio ──
+  // Usamos reduce() para sumar todos los puntajes del array
+  // reduce(acumulador, elemento_actual) → suma total / número de elementos
+  const sumaPuntajes = historial.reduce((acc, ev) => acc + ev.puntaje, 0);
+  const promedio = Math.round(sumaPuntajes / total);
+  document.getElementById('kpi-promedio').textContent = promedio;
+
+  // ── KPI: Último resultado ──
+  const ultimo = historial[historial.length - 1]; // Último elemento del array
+  const etiquetas = { bajo:'Bajo', moderado:'Moderado', alto:'Alto' };
+  document.getElementById('kpi-ultimo').textContent =
+    `${ultimo.puntaje} (${etiquetas[ultimo.nivel]})`;
+
+  // ── KPI: Tendencia ──
+  // Comparar el promedio de la primera mitad vs segunda mitad del historial
+  let tendencia = '→ Estable';
+  if (total >= 3) {
+    const mitad  = Math.floor(total / 2);
+    // slice(inicio, fin) extrae una porción del array
+    const primera = historial.slice(0, mitad).reduce((a,e)=>a+e.puntaje,0) / mitad;
+    const segunda = historial.slice(mitad).reduce((a,e)=>a+e.puntaje,0) / (total - mitad);
+    if (segunda > primera + 5)        tendencia = '↑ Empeorando';
+    else if (segunda < primera - 5)   tendencia = '↓ Mejorando';
+  }
+  document.getElementById('kpi-tendencia').textContent = tendencia;
+
+  // Renderizar subcomponentes del dashboard
+  renderizarHistorial();
+  renderizarGraficas();
+}
+
+/* renderizarHistorial()
+   Genera la tabla HTML del historial de evaluaciones
+   a partir del array historial[]
+*/
+function renderizarHistorial() {
+  const container = document.getElementById('historialBody');
+
+  if (historial.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <i class="fa-solid fa-inbox"></i>
+        <p>Aún no hay evaluaciones registradas en esta sesión.</p>
+      </div>`;
+    return;
+  }
+
+  // Construir tabla HTML iterando el array con map() + join()
+  let html = `
+    <div style="overflow-x:auto;">
+    <table class="historial-table">
+      <thead><tr>
+        <th>#</th><th>Nombre</th><th>Fecha</th>
+        <th>Grupo</th><th>Puntaje</th><th>Nivel</th>
+        <th>Sueño</th><th>Fatiga</th><th>Dolor</th>
+      </tr></thead>
+      <tbody>
+        ${historial.map((ev, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${ev.nombre}</td>
+            <td>${ev.fecha}</td>
+            <td style="text-transform:capitalize">${ev.grupoMuscular.replace('_',' ')}</td>
+            <td><strong>${ev.puntaje}</strong></td>
+            <td><span class="badge-nivel badge-${ev.nivel}">${ev.nivel}</span></td>
+            <td>${ev.sueno}h</td>
+            <td>${ev.fatiga}/10</td>
+            <td>${ev.dolor}/10</td>
+          </tr>`).join('')}
+      </tbody>
+    </table></div>`;
+
+  container.innerHTML = html;
+}
+
+/* renderizarGraficas()
+   Crea o actualiza las 3 gráficas Chart.js:
+   - Riesgo (línea azul)
+   - Fatiga (línea naranja)
+   - Dolor  (línea roja)
+*/
+function renderizarGraficas() {
+  // Extraer datos de cada propiedad del array historial[]
+  // map() transforma cada objeto en un solo valor
+  const labels  = historial.map((ev, i) => `Eval ${i + 1}`);
+  const riesgos = historial.map(ev => ev.puntaje);
+  const fatigas = historial.map(ev => ev.fatiga);
+  const dolores = historial.map(ev => ev.dolor);
+
+  /* crearOActualizarGrafica(canvasId, label, data, color)
+     ────────────────────────────────────────────────────
+     Función interna que reutiliza o crea instancias Chart.js.
+     Si ya existe una instancia (charts[id]), la actualiza;
+     si no, crea una nueva. Esto evita gráficas duplicadas.
+  */
+  function crearOActualizarGrafica(id, label, data, color) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d'); // Contexto 2D del canvas
+
+    // Si ya existe la gráfica, la destruimos para recrearla limpia
+    if (charts[id]) { charts[id].destroy(); }
+
+    // Configuración del objeto Chart.js
+    charts[id] = new Chart(ctx, {
+      type: 'line', // Tipo: gráfica de líneas
+      data: {
+        labels: labels,
+        datasets: [{
+          label: label,
+          data: data,
+          borderColor: color,
+          backgroundColor: color.replace('1)', '0.1)'), // Área bajo la línea
+          borderWidth: 2.5,
+          pointBackgroundColor: color,
+          pointRadius: 5,
+          tension: 0.4, // Suavizar la línea (0 = recta, 1 = muy curva)
+          fill: true    // Rellenar área bajo la curva
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false } // Ocultar leyenda
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            // Los ejes de riesgo van de 0-100; fatiga/dolor de 0-10
+            max: id === 'chartRiesgo' ? 100 : 10,
+            grid: { color: 'rgba(0,0,0,0.05)' }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Crear las 3 gráficas con sus respectivos datos y colores
+  crearOActualizarGrafica('chartRiesgo', 'Riesgo (%)',    riesgos, 'rgba(42,48,86,1)');
+  crearOActualizarGrafica('chartFatiga', 'Fatiga (/10)',  fatigas, 'rgba(234,179,8,1)');
+  crearOActualizarGrafica('chartDolor',  'Dolor (/10)',   dolores, 'rgba(239,68,68,1)');
+}
+
+/* ══════════════════════════════════════════════════════
+   INICIALIZACIÓN
+   ──────────────────────────────────────────────────────
+   Al cargar el documento, activamos listeners de los inputs
+   del formulario para actualizar la barra de progreso
+   en tiempo real (evento 'input').
+══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Agregar evento 'input' a los campos obligatorios
+  // para actualizar la barra de progreso mientras el usuario escribe
+  ['nombre','edad','sueno','diasConsec'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', actualizarProgreso);
+  });
+
+  console.log('FitSafe AI inicializado correctamente ✅');
+  console.log('Variables clave: historial[], grupoSeleccionado, charts{}');
+});
+</script>
+</body>
+</html>
